@@ -68,7 +68,7 @@ fun LogsScreen(pad: PaddingValues) {
                         )
                         if (l.reply.isNotEmpty() && l.kind != "ERROR") {
                             TextButton(onClick = {
-                                Store.setTrain(Store.train + TrainEx(System.nanoTime(), l.incoming, l.reply))
+                                Store.saveTrain(Store.train + TrainEx(System.nanoTime(), l.incoming, l.reply))
                                 Toast.makeText(ctx, "اتحفظ كمثال تدريب", Toast.LENGTH_SHORT).show()
                             }) { Text("🎓 احفظ كمثال تدريب") }
                         }

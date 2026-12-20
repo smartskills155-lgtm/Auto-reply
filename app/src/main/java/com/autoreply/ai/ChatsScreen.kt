@@ -66,7 +66,7 @@ fun ChatsScreen(pad: PaddingValues) {
                         IconButton(onClick = { noteFor = c }) { Icon(Icons.Default.Edit, "ملاحظات") }
                         IconButton(onClick = { delFor = c }) { Icon(Icons.Default.Delete, "حذف") }
                         Switch(checked = c.selected, onCheckedChange = { v ->
-                            Store.setChats(Store.chats.map { if (it.key == c.key) it.copy(selected = v) else it })
+                            Store.saveChats(Store.chats.map { if (it.key == c.key) it.copy(selected = v) else it })
                         })
                     }
                 }
@@ -85,7 +85,7 @@ fun ChatsScreen(pad: PaddingValues) {
             },
             confirmButton = {
                 TextButton(onClick = {
-                    Store.setChats(Store.chats.map { if (it.key == c.key) it.copy(note = t.trim()) else it }); noteFor = null
+                    Store.saveChats(Store.chats.map { if (it.key == c.key) it.copy(note = t.trim()) else it }); noteFor = null
                 }) { Text("حفظ") }
             },
             dismissButton = { TextButton(onClick = { noteFor = null }) { Text("إلغاء") } }
@@ -96,7 +96,7 @@ fun ChatsScreen(pad: PaddingValues) {
             onDismissRequest = { delFor = null },
             title = { Text("حذف ${c.name} من القائمة؟") },
             text = { Text("هترجع تظهر تلقائياً لو وصلت منها رسالة جديدة.") },
-            confirmButton = { TextButton(onClick = { Store.setChats(Store.chats.filter { it.key != c.key }); delFor = null }) { Text("حذف") } },
+            confirmButton = { TextButton(onClick = { Store.saveChats(Store.chats.filter { it.key != c.key }); delFor = null }) { Text("حذف") } },
             dismissButton = { TextButton(onClick = { delFor = null }) { Text("إلغاء") } }
         )
     }
@@ -118,7 +118,7 @@ fun ChatsScreen(pad: PaddingValues) {
                 TextButton(enabled = name.isNotBlank(), onClick = {
                     val a = if (app == 1) "WAB" else "WA"
                     val key = a + "|" + name.trim()
-                    if (Store.chats.none { it.key == key }) Store.setChats(Store.chats + ChatInfo(key, name.trim(), a, grp, selected = true))
+                    if (Store.chats.none { it.key == key }) Store.saveChats(Store.chats + ChatInfo(key, name.trim(), a, grp, selected = true))
                     adding = false
                 }) { Text("إضافة") }
             },

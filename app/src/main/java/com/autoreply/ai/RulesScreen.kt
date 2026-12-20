@@ -51,17 +51,17 @@ fun RulesScreen(pad: PaddingValues) {
                                 )
                             }
                             Switch(checked = r.enabled, onCheckedChange = { v ->
-                                Store.setRules(Store.rules.map { if (it.id == r.id) it.copy(enabled = v) else it })
+                                Store.saveRules(Store.rules.map { if (it.id == r.id) it.copy(enabled = v) else it })
                             })
                         }
                         Row {
                             IconButton(onClick = { editing = r }) { Icon(Icons.Default.Edit, "تعديل") }
                             IconButton(onClick = { deleting = r }) { Icon(Icons.Default.Delete, "حذف") }
                             IconButton(enabled = idx > 0, onClick = {
-                                val l = Store.rules.toMutableList(); val x = l.removeAt(idx); l.add(idx - 1, x); Store.setRules(l)
+                                val l = Store.rules.toMutableList(); val x = l.removeAt(idx); l.add(idx - 1, x); Store.saveRules(l)
                             }) { Icon(Icons.Default.KeyboardArrowUp, "أعلى") }
                             IconButton(enabled = idx < Store.rules.size - 1, onClick = {
-                                val l = Store.rules.toMutableList(); val x = l.removeAt(idx); l.add(idx + 1, x); Store.setRules(l)
+                                val l = Store.rules.toMutableList(); val x = l.removeAt(idx); l.add(idx + 1, x); Store.saveRules(l)
                             }) { Icon(Icons.Default.KeyboardArrowDown, "أسفل") }
                         }
                     }
@@ -81,7 +81,7 @@ fun RulesScreen(pad: PaddingValues) {
             onDismissRequest = { deleting = null },
             title = { Text("حذف القاعدة؟") },
             text = { Text(r.name.ifBlank { r.pattern }) },
-            confirmButton = { TextButton(onClick = { Store.setRules(Store.rules.filter { it.id != r.id }); deleting = null }) { Text("حذف") } },
+            confirmButton = { TextButton(onClick = { Store.saveRules(Store.rules.filter { it.id != r.id }); deleting = null }) { Text("حذف") } },
             dismissButton = { TextButton(onClick = { deleting = null }) { Text("إلغاء") } }
         )
     }
@@ -132,7 +132,7 @@ private fun RuleDialog(r: Rule, onDismiss: () -> Unit) {
                     target = target, app = app, senders = senders.trim(), action = action, reply = reply
                 )
                 val exists = Store.rules.any { it.id == r.id }
-                Store.setRules(if (exists) Store.rules.map { if (it.id == r.id) nr else it } else Store.rules + nr)
+                Store.saveRules(if (exists) Store.rules.map { if (it.id == r.id) nr else it } else Store.rules + nr)
                 onDismiss()
             }) { Text("حفظ") }
         },

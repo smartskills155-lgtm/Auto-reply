@@ -58,7 +58,7 @@ fun TrainScreen() {
             if (reply.isNotEmpty()) {
                 TextRow("الرد (عدّل عليه براحتك)", reply, { reply = it }, singleLine = false, minLines = 3)
                 Button(enabled = reply.isNotBlank(), onClick = {
-                    Store.setTrain(Store.train + TrainEx(System.nanoTime(), msg.trim(), reply.trim()))
+                    Store.saveTrain(Store.train + TrainEx(System.nanoTime(), msg.trim(), reply.trim()))
                     status = "✅ اتحفظ كمثال تدريب"
                 }) { Text("احفظ كمثال") }
             }
@@ -74,9 +74,9 @@ fun TrainScreen() {
                         Text("أنت: ${ex.a}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
                     }
                     IconButton(onClick = { editing = ex }) { Icon(Icons.Default.Edit, "تعديل") }
-                    IconButton(onClick = { Store.setTrain(Store.train.filter { it.id != ex.id }) }) { Icon(Icons.Default.Delete, "حذف") }
+                    IconButton(onClick = { Store.saveTrain(Store.train.filter { it.id != ex.id }) }) { Icon(Icons.Default.Delete, "حذف") }
                     Switch(checked = ex.enabled, onCheckedChange = { v ->
-                        Store.setTrain(Store.train.map { if (it.id == ex.id) it.copy(enabled = v) else it })
+                        Store.saveTrain(Store.train.map { if (it.id == ex.id) it.copy(enabled = v) else it })
                     })
                 }
                 HorizontalDivider()
@@ -100,7 +100,7 @@ fun TrainScreen() {
             confirmButton = {
                 TextButton(enabled = q.isNotBlank() && a.isNotBlank(), onClick = {
                     val n = ex.copy(q = q.trim(), a = a.trim())
-                    Store.setTrain(if (Store.train.any { it.id == ex.id }) Store.train.map { if (it.id == ex.id) n else it } else Store.train + n)
+                    Store.saveTrain(if (Store.train.any { it.id == ex.id }) Store.train.map { if (it.id == ex.id) n else it } else Store.train + n)
                     editing = null
                 }) { Text("حفظ") }
             },

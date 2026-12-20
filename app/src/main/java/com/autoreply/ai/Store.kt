@@ -117,13 +117,13 @@ object Store {
     } catch (e: Exception) { emptyList() }
 
     @Synchronized
-    fun setRules(l: List<Rule>) {
+    fun saveRules(l: List<Rule>) {
         rules = l
         File(dir, "rules.json").writeText(JSONArray(l.map { it.toJson() }).toString())
     }
 
     @Synchronized
-    fun bumpRule(id: Long) = setRules(rules.map { if (it.id == id) it.copy(hits = it.hits + 1) else it })
+    fun bumpRule(id: Long) = saveRules(rules.map { if (it.id == id) it.copy(hits = it.hits + 1) else it })
 
     @Synchronized
     fun addLog(e: LogEntry) {
@@ -143,7 +143,7 @@ object Store {
 
     // ---- المحادثات المكتشفة ----
     @Synchronized
-    fun setChats(l: List<ChatInfo>) {
+    fun saveChats(l: List<ChatInfo>) {
         chats = l
         File(dir, "chats.json").writeText(JSONArray(l.map { it.toJson() }).toString())
     }
@@ -153,15 +153,15 @@ object Store {
         val key = Engine.contactKey(i)
         val now = System.currentTimeMillis()
         val ex = chats.firstOrNull { it.key == key }
-        if (ex == null) setChats(chats + ChatInfo(key, i.group ?: i.sender, i.app, i.isGroup, last = now, count = 1))
-        else setChats(chats.map { if (it.key == key) it.copy(last = now, count = it.count + 1) else it })
+        if (ex == null) saveChats(chats + ChatInfo(key, i.group ?: i.sender, i.app, i.isGroup, last = now, count = 1))
+        else saveChats(chats.map { if (it.key == key) it.copy(last = now, count = it.count + 1) else it })
     }
 
     fun chatFor(i: Incoming): ChatInfo? = chats.firstOrNull { it.key == Engine.contactKey(i) }
 
     // ---- أمثلة التدريب ----
     @Synchronized
-    fun setTrain(l: List<TrainEx>) {
+    fun saveTrain(l: List<TrainEx>) {
         train = l
         File(dir, "train.json").writeText(JSONArray(l.map { it.toJson() }).toString())
     }
@@ -215,9 +215,9 @@ object Backup {
         val s = o.getJSONObject("settings")
         Cfg.registry.forEach { it.import(s) }
         val a = o.optJSONArray("rules") ?: JSONArray()
-        Store.setRules((0 until a.length()).map { Rule.fromJson(a.getJSONObject(it)) })
-        o.optJSONArray("chats")?.let { c -> Store.setChats((0 until c.length()).map { ChatInfo.fromJson(c.getJSONObject(it)) }) }
-        o.optJSONArray("train")?.let { t -> Store.setTrain((0 until t.length()).map { TrainEx.fromJson(t.getJSONObject(it)) }) }
+        Store.saveRules((0 until a.length()).map { Rule.fromJson(a.getJSONObject(it)) })
+        o.optJSONArray("chats")?.let { c -> Store.saveChats((0 until c.length()).map { ChatInfo.fromJson(c.getJSONObject(it)) }) }
+        o.optJSONArray("train")?.let { t -> Store.saveTrain((0 until t.length()).map { TrainEx.fromJson(t.getJSONObject(it)) }) }
         true
     } catch (e: Exception) { false }
 
